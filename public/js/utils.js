@@ -241,7 +241,8 @@ function getBusinessFromProfile(profile) {
     tagline: business.tagline || "Government Contractor & Order Supplier.",
     bankName: (business.bankName && business.bankName !== "Uttar Bihar Gramin Bank, Fulwariya") ? business.bankName : (business.bankName || "Bihar Gramin Bank, Fulwariya"),
     accountNo: business.accountNo || "1080851130010536",
-    ifsc: (business.ifsc && business.ifsc !== "CBIN0R10001") ? business.ifsc : "PUNB0MBGB06"
+    ifsc: (business.ifsc && business.ifsc !== "CBIN0R10001") ? business.ifsc : "PUNB0MBGB06",
+    payeeId: business.payeeId || ""
   };
 }
 

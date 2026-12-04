@@ -9,7 +9,8 @@ const DEFAULT_BUSINESS = {
   tagline: "Government Contractor & Order Supplier.",
   bankName: "Bihar Gramin Bank, Fulwariya",
   accountNo: "1080851130010536",
-  ifsc: "PUNB0MBGB06"
+  ifsc: "PUNB0MBGB06",
+  payeeId: ""
 };
 
 async function ensureAuthenticatedUser() {
@@ -174,6 +175,18 @@ function populateSettingsUI(data = {}) {
   if (form.bankName) form.bankName.value = business.bankName || "";
   if (form.accountNo) form.accountNo.value = business.accountNo || "";
   if (form.ifsc) form.ifsc.value = business.ifsc || "";
+  if (form.payeeId) {
+    form.payeeId.value = business.payeeId || "";
+    if (!form.payeeId.dataset.bound) {
+      form.payeeId.dataset.bound = "true";
+      form.payeeId.addEventListener("input", () => {
+        const sanitized = form.payeeId.value.replace(/[^a-zA-Z0-9]/g, "");
+        if (form.payeeId.value !== sanitized) {
+          form.payeeId.value = sanitized;
+        }
+      });
+    }
+  }
 
   const catalogBody = document.getElementById("catalogBody");
   if (catalogBody) {
@@ -228,6 +241,11 @@ async function saveSettings(form, messageEl, submitBtn) {
 
   try {
     const user = await ensureAuthenticatedUser();
+    const payeeIdVal = form.payeeId ? form.payeeId.value.trim() : "";
+    if (payeeIdVal && !/^[A-Za-z0-9]+$/.test(payeeIdVal)) {
+      throw new Error("Payee ID must be alphanumeric (letters and numbers only).");
+    }
+
     const businessData = {
       name: form.businessName.value.trim(),
       address: form.businessAddress.value.trim(),
@@ -239,7 +257,8 @@ async function saveSettings(form, messageEl, submitBtn) {
       tagline: form.tagline.value.trim(),
       bankName: form.bankName.value.trim(),
       accountNo: form.accountNo.value.trim(),
-      ifsc: form.ifsc.value.trim()
+      ifsc: form.ifsc.value.trim(),
+      payeeId: payeeIdVal
     };
     const catalogData = getCatalogFromTable();
 
@@ -250,7 +269,10 @@ async function saveSettings(form, messageEl, submitBtn) {
 
     // Update session cache immediately so dashboard and bills reflect changes with 0ms delay
     try {
+      const existingRaw = sessionStorage.getItem("seller_profile_" + user.uid);
+      const existingProfile = existingRaw ? JSON.parse(existingRaw) : {};
       sessionStorage.setItem("seller_profile_" + user.uid, JSON.stringify({
+        ...existingProfile,
         business: businessData,
         additionalItems: catalogData
       }));

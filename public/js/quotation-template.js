@@ -166,10 +166,15 @@ function renderQuotationHTML(bill, profile) {
   html += '</div>';
 
   html += '<div class="q-bank"><strong>Company\'s Bank Details</strong>';
-  html += `<p>A/c Holder's Name: <strong>${escapeHtml(holderName)}</strong></p>`;
-  html += `<p>Bank Name &nbsp;: <strong>${escapeHtml(business.bankName || "State Bank of India")}</strong></p>`;
-  html += `<p>A/c No. &nbsp;&nbsp;&nbsp;&nbsp;: <strong>${escapeHtml(business.accountNo || "")}</strong></p>`;
-  html += `<p>Branch &amp; IFS Code: <strong>${escapeHtml(business.ifsc || "")}</strong></p>`;
+  html += '<table class="q-bank-table">';
+  html += `<tr><td class="q-bank-label">A/c Holder's Name</td><td class="q-bank-sep">:</td><td class="q-bank-val"><strong>${escapeHtml(holderName)}</strong></td></tr>`;
+  html += `<tr><td class="q-bank-label">Bank Name</td><td class="q-bank-sep">:</td><td class="q-bank-val"><strong>${escapeHtml(business.bankName || "State Bank of India")}</strong></td></tr>`;
+  html += `<tr><td class="q-bank-label">A/c No.</td><td class="q-bank-sep">:</td><td class="q-bank-val"><strong>${escapeHtml(business.accountNo || "")}</strong></td></tr>`;
+  html += `<tr><td class="q-bank-label">Branch &amp; IFS Code</td><td class="q-bank-sep">:</td><td class="q-bank-val"><strong>${escapeHtml(business.ifsc || "")}</strong></td></tr>`;
+  if (business.payeeId) {
+    html += `<tr><td class="q-bank-label">Payee ID</td><td class="q-bank-sep">:</td><td class="q-bank-val"><strong>${escapeHtml(business.payeeId)}</strong></td></tr>`;
+  }
+  html += '</table>';
   html += '<div class="q-signature">';
   html += `<p class="q-sig-company">for <strong>${escapeHtml(business.name)}</strong></p>`;
   html += '<div class="q-sig-wrap"></div>';
