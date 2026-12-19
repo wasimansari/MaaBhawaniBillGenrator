@@ -177,36 +177,49 @@ function formatAmountInWordsINR(amount) {
 
 function calculateQuotationTotals(items, igstOverride = null, legacySgst = null) {
   let subtotal = 0;
-  let totalIgst = 0;
+  let totalTax = 0;
 
   (items || []).forEach((item) => {
     const lineTotal = calculateLineTotal(item.qty, item.rate);
     subtotal += lineTotal;
     const rate = Number(item.gstRate != null && item.gstRate !== "" ? item.gstRate : (item.gst != null ? item.gst : 0));
     const lineTax = lineTotal * (rate / 100);
-    totalIgst += lineTax;
+    totalTax += lineTax;
   });
 
-  // If no item-level tax was specified, check if overall override was provided (or legacy cgst+sgst)
-  if (totalIgst === 0) {
-    const overrideVal = (Number(igstOverride) || 0) + (Number(legacySgst) || 0);
-    if (overrideVal > 0) {
-      totalIgst = subtotal * (overrideVal / 100);
+  subtotal = Math.round(subtotal * 100) / 100;
+
+  let cgst = 0;
+  let sgst = 0;
+
+  if (totalTax > 0) {
+    totalTax = Math.round(totalTax * 100) / 100;
+    cgst = Math.round((totalTax / 2) * 100) / 100;
+    sgst = Number((totalTax - cgst).toFixed(2));
+  } else {
+    // Fallback when no item-level tax was specified and percentage overrides are passed
+    const pct1 = Number(igstOverride) || 0;
+    const pct2 = Number(legacySgst) || 0;
+    if (legacySgst != null && (pct1 > 0 || pct2 > 0)) {
+      cgst = Math.round(subtotal * (pct1 / 100) * 100) / 100;
+      sgst = Math.round(subtotal * (pct2 / 100) * 100) / 100;
+      totalTax = Number((cgst + sgst).toFixed(2));
+    } else if (pct1 > 0) {
+      totalTax = Math.round(subtotal * (pct1 / 100) * 100) / 100;
+      cgst = Math.round((totalTax / 2) * 100) / 100;
+      sgst = Number((totalTax - cgst).toFixed(2));
     }
   }
 
-  totalIgst = Math.round(totalIgst * 100) / 100;
-  subtotal = Math.round(subtotal * 100) / 100;
-
-  const rawTotal = subtotal + totalIgst;
+  const rawTotal = subtotal + cgst + sgst;
   const grandTotal = Math.round(rawTotal);
   const roundOff = Number((grandTotal - rawTotal).toFixed(2));
 
   return {
     subtotal,
-    igst: totalIgst,
-    cgst: 0,
-    sgst: 0,
+    igst: 0,
+    cgst,
+    sgst,
     roundOff,
     grandTotal,
     amountInWords: formatAmountInWordsINR(grandTotal)

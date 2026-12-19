@@ -1,4 +1,15 @@
 function renderQuotationHTML(bill, profile) {
+  const rawCgst = Number(bill.cgst) || 0;
+  const rawSgst = Number(bill.sgst) || 0;
+  const rawIgst = Number(bill.igst) || 0;
+
+  let cgstVal = rawCgst;
+  let sgstVal = rawSgst;
+  if (cgstVal === 0 && sgstVal === 0 && rawIgst > 0) {
+    cgstVal = Math.round((rawIgst / 2) * 100) / 100;
+    sgstVal = Number((rawIgst - cgstVal).toFixed(2));
+  }
+
   const safeBill = {
     items: Array.isArray(bill.items) ? bill.items : [],
     billNumber: bill.billNumber || "N/A",
@@ -6,7 +17,9 @@ function renderQuotationHTML(bill, profile) {
     customerAddress: bill.customerAddress || "",
     customerMobile: bill.customerMobile || "",
     subtotal: Number(bill.subtotal) || 0,
-    igst: bill.igst != null ? Number(bill.igst) : (Number(bill.cgst || 0) + Number(bill.sgst || 0)),
+    cgst: cgstVal,
+    sgst: sgstVal,
+    igst: 0,
     roundOff: bill.roundOff != null ? Number(bill.roundOff) : 0,
     grandTotal: Number(bill.grandTotal) || 0,
     amountInWords: bill.amountInWords || "",
@@ -17,7 +30,7 @@ function renderQuotationHTML(bill, profile) {
 
   // If roundOff is not explicitly stored, derive it automatically
   if (!safeBill.roundOff && safeBill.grandTotal) {
-    const raw = safeBill.subtotal + safeBill.igst;
+    const raw = safeBill.subtotal + safeBill.cgst + safeBill.sgst;
     safeBill.roundOff = Number((safeBill.grandTotal - raw).toFixed(2));
   }
 
@@ -124,16 +137,21 @@ function renderQuotationHTML(bill, profile) {
   html += '</tr></thead><tbody>';
   html += itemRows;
 
-  // Subtotal, IGST, Round Off, Total
+  // Total Amount, CGST, SGST, Round Off, Grand Total
   // Placed inside tbody so that on multi-page print it appears ONCE after the last item, never repeating on earlier pages!
   html += '<tr class="totals-row">';
-  html += '<td colspan="7" class="label-cell"></td>';
+  html += '<td colspan="7" class="label-cell">Total Amount</td>';
   html += `<td class="amt-cell">${formatNumberOnly(safeBill.subtotal)}</td>`;
   html += '</tr>';
 
   html += '<tr class="totals-row">';
-  html += '<td colspan="7" class="label-cell" style="font-style: italic;">IGST</td>';
-  html += `<td class="amt-cell">${formatNumberOnly(safeBill.igst)}</td>`;
+  html += '<td colspan="7" class="label-cell">CGST</td>';
+  html += `<td class="amt-cell">${formatNumberOnly(safeBill.cgst)}</td>`;
+  html += '</tr>';
+
+  html += '<tr class="totals-row">';
+  html += '<td colspan="7" class="label-cell">SGST</td>';
+  html += `<td class="amt-cell">${formatNumberOnly(safeBill.sgst)}</td>`;
   html += '</tr>';
 
   html += '<tr class="totals-row">';
@@ -142,7 +160,7 @@ function renderQuotationHTML(bill, profile) {
   html += '</tr>';
 
   html += '<tr class="totals-row grand-row">';
-  html += '<td colspan="7" class="label-cell"><strong>Total</strong></td>';
+  html += '<td colspan="7" class="label-cell"><strong>Grand Total</strong></td>';
   html += `<td class="amt-cell"><strong>₹ ${formatNumberOnly(safeBill.grandTotal)}</strong></td>`;
   html += '</tr>';
 

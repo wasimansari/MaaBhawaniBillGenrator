@@ -533,12 +533,16 @@ function populateItemSelect(selectEl, selectedValue = "") {
       const items = getItemsFromTable();
       const totals = calculateQuotationTotals(items);
       const subtotalEl = document.getElementById("subtotalDisplay");
+      const cgstEl = document.getElementById("cgstDisplay");
+      const sgstEl = document.getElementById("sgstDisplay");
       const igstEl = document.getElementById("igstDisplay");
       const roundOffEl = document.getElementById("roundOffDisplay");
       const grandEl = document.getElementById("grandTotalDisplay");
       const wordsEl = document.getElementById("amountWordsPreview");
 
       if (subtotalEl) subtotalEl.textContent = formatCurrency(totals.subtotal);
+      if (cgstEl) cgstEl.textContent = formatCurrency(totals.cgst);
+      if (sgstEl) sgstEl.textContent = formatCurrency(totals.sgst);
       if (igstEl) igstEl.textContent = formatCurrency(totals.igst);
       if (roundOffEl) roundOffEl.textContent = formatRoundOff(totals.roundOff);
       if (grandEl) grandEl.textContent = formatCurrency(totals.grandTotal);
@@ -624,8 +628,8 @@ function populateItemSelect(selectEl, selectedValue = "") {
       billNumber,
       subtotal: totals.subtotal,
       igst: totals.igst,
-      cgst: 0,
-      sgst: 0,
+      cgst: totals.cgst,
+      sgst: totals.sgst,
       roundOff: totals.roundOff,
       grandTotal: totals.grandTotal,
       amountInWords: totals.amountInWords,
@@ -778,8 +782,8 @@ function populateItemSelect(selectEl, selectedValue = "") {
         items,
         subtotal: totals.subtotal,
         igst: totals.igst,
-        cgst: 0,
-        sgst: 0,
+        cgst: totals.cgst,
+        sgst: totals.sgst,
         roundOff: totals.roundOff,
         grandTotal: totals.grandTotal,
         amountInWords: totals.amountInWords,
@@ -1641,6 +1645,8 @@ function populateItemSelect(selectEl, selectedValue = "") {
     let fixedSubtotal = 0;
     let fixedCgst = 0;
     let fixedSgst = 0;
+    let fixedIgst = 0;
+    let fixedRoundOff = 0;
     let fixedGrandTotal = 0;
     let fixedWords = "";
 
@@ -1657,10 +1663,10 @@ function populateItemSelect(selectEl, selectedValue = "") {
         };
       });
 
-      const totals = calculateQuotationTotals(fixedBillItems);
+      const totals = calculateQuotationTotals(fixedBillItems, cgstPct, sgstPct);
       fixedSubtotal = totals.subtotal;
-      fixedCgst = 0;
-      fixedSgst = 0;
+      fixedCgst = totals.cgst;
+      fixedSgst = totals.sgst;
       fixedIgst = totals.igst;
       fixedRoundOff = totals.roundOff;
       fixedGrandTotal = totals.grandTotal;
@@ -1677,6 +1683,8 @@ function populateItemSelect(selectEl, selectedValue = "") {
 
         let items = [];
         let subtotal = 0;
+        let cgst = 0;
+        let sgst = 0;
         let igst = 0;
         let roundOff = 0;
         let grandTotal = 0;
@@ -1686,6 +1694,8 @@ function populateItemSelect(selectEl, selectedValue = "") {
           // Apply identical items & amounts configured by user
           items = fixedBillItems.map((it) => ({ ...it }));
           subtotal = fixedSubtotal;
+          cgst = fixedCgst;
+          sgst = fixedSgst;
           igst = fixedIgst;
           roundOff = fixedRoundOff;
           grandTotal = fixedGrandTotal;
@@ -1710,6 +1720,8 @@ function populateItemSelect(selectEl, selectedValue = "") {
           }
           const rowTotals = calculateQuotationTotals(items);
           subtotal = rowTotals.subtotal;
+          cgst = rowTotals.cgst;
+          sgst = rowTotals.sgst;
           igst = rowTotals.igst;
           roundOff = rowTotals.roundOff;
           grandTotal = rowTotals.grandTotal;
@@ -1729,8 +1741,8 @@ function populateItemSelect(selectEl, selectedValue = "") {
           items: items,
           subtotal: subtotal,
           igst: igst,
-          cgst: 0,
-          sgst: 0,
+          cgst: cgst,
+          sgst: sgst,
           roundOff: roundOff,
           grandTotal: grandTotal,
           amountInWords: amountInWords
